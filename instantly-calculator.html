@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instantly Infrastructure Calculator — Fonzi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=M+PLUS+1:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bone: #F2F1EC;
+  --dew: #FAFDEF;
+  --obsidian: #171717;
+  --emerald: #2A8864;
+  --emerald-mid: #1d6047;
+  --emerald-light: #e6f3ee;
+  --emerald-xlight: #f0f8f4;
+  --n200: #F2F1EC;
+  --n300: #E3E2DC;
+  --n400: #CFCFCA;
+  --n500: #A8A7A1;
+  --n600: #706F6A;
+  --n700: #3D3C3A;
+  --amber: #D76B00;
+  --amber-light: #fff4e6;
+  --cobalt: #2E35F2;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: 'M PLUS 1', sans-serif;
+  background-color: var(--bone);
+  color: var(--obsidian);
+  min-height: 100vh;
+  padding: 0;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+
+/* Header */
+.header {
+  margin-bottom: 3rem;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--n500);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: var(--emerald);
+}
+h1 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 36px;
+  line-height: 1.15;
+  color: var(--obsidian);
+  margin-bottom: 0.75rem;
+}
+.header-sub {
+  font-size: 15px;
+  color: var(--n600);
+  line-height: 1.6;
+  max-width: 520px;
+}
+
+/* Rules section */
+.section {
+  margin-bottom: 2.5rem;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--n500);
+  margin-bottom: 1rem;
+}
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.rule-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--n300);
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.rule-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--emerald);
+}
+.rule-big {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 48px;
+  color: var(--emerald);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.rule-unit {
+  font-size: 13px;
+  color: var(--n600);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+.rule-formula {
+  font-size: 12px;
+  color: var(--n600);
+  padding-top: 12px;
+  border-top: 1px solid var(--n300);
+  font-style: italic;
+}
+
+/* Calculator */
+.calc-card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--n300);
+  overflow: hidden;
+}
+.calc-header {
+  background: var(--obsidian);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calc-header h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 18px;
+  color: white;
+  font-weight: 400;
+}
+.calc-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+}
+.calc-body {
+  padding: 1.5rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 1.5rem;
+}
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+.input-label {
+  font-size: 14px;
+  color: var(--n700);
+}
+.input-sub {
+  font-size: 12px;
+  color: var(--n500);
+  margin-top: 2px;
+}
+.input-field {
+  width: 130px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 700;
+  color: var(--obsidian);
+  border: 1.5px solid var(--n300);
+  border-radius: 8px;
+  background: var(--bone);
+  outline: none;
+  text-align: right;
+  transition: border-color 0.15s;
+  appearance: none;
+  -moz-appearance: textfield;
+}
+.input-field:focus {
+  border-color: var(--emerald);
+  background: white;
+}
+.input-field::-webkit-inner-spin-button,
+.input-field::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.divider { border: none; border-top: 1px solid var(--n300); margin: 0 0 1.5rem; }
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.result-card {
+  background: var(--emerald-xlight);
+  border-radius: 10px;
+  padding: 1rem 0.875rem;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.result-card.warn {
+  background: var(--amber-light);
+  border-color: #f5d39a;
+}
+.result-card.good {
+  background: var(--emerald-xlight);
+  border-color: #a8d8c4;
+}
+.r-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--n600);
+  margin-bottom: 6px;
+}
+.r-value {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--emerald);
+  line-height: 1;
+}
+.result-card.warn .r-value { color: var(--amber); }
+.r-sub {
+  font-size: 11px;
+  color: var(--n500);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.r-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.r-badge.ok { background: #c5e8da; color: var(--emerald-mid); }
+.r-badge.warn { background: #fde8c0; color: var(--amber); }
+
+.warning-box {
+  background: var(--amber-light);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  padding: 0.875rem 1rem;
+  font-size: 13px;
+  color: var(--n700);
+  line-height: 1.6;
+  display: none;
+}
+.warning-box.visible { display: block; }
+.warning-box strong { color: var(--amber); }
+
+/* Reference table */
+.ref-table-wrap {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--n300);
+  overflow: hidden;
+}
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ref-table thead tr { background: var(--obsidian); }
+.ref-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--n400);
+  font-weight: 500;
+}
+.ref-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--n300);
+  color: var(--n700);
+}
+.ref-table tbody tr:last-child td {
+  border-bottom: none;
+  background: var(--bone);
+  font-weight: 500;
+  color: var(--obsidian);
+}
+.ref-table .em { font-family: 'Libre Baskerville', serif; color: var(--emerald); font-weight: 700; }
+
+/* Tips */
+.tips-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tips-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: var(--n700);
+  line-height: 1.6;
+}
+.tip-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+/* Footer */
+.footer {
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--n300);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-brand {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 15px;
+  color: var(--n500);
+}
+.footer-note {
+  font-size: 12px;
+  color: var(--n500);
+}
+
+hr.section-divider {
+  border: none;
+  border-top: 1px solid var(--n300);
+  margin: 2.5rem 0;
+}
+
+@media (max-width: 540px) {
+  .page { padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 26px; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .input-row { grid-template-columns: 1fr auto; }
+  .input-field { width: 110px; }
+  .footer { flex-direction: column; gap: 6px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="eyebrow">Instantly — infrastructure guide</div>
+    <h1>Mailbox & domain<br>calculator</h1>
+    <p class="header-sub">Use Instantly's recommended send limits to figure out exactly how many mailboxes and domains each campaign needs.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The two rules</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-big">20</div>
+        <div class="rule-unit">emails per mailbox per day</div>
+        <div class="rule-formula">Daily sends ÷ 20 = mailboxes needed</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-big">100</div>
+        <div class="rule-unit">emails per domain per day</div>
+        <div class="rule-formula">Daily sends ÷ 100 = domains needed</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <div class="section">
+    <div class="section-label">Calculator</div>
+    <div class="calc-card">
+      <div class="calc-header">
+        <div class="calc-dot"></div>
+        <h2>Enter your campaign details</h2>
+      </div>
+      <div class="calc-body">
+        <div class="input-group">
+          <div class="input-row">
+            <div>
+              <div class="input-label">Monthly send volume</div>
+              <div class="input-sub">Total emails for this campaign per month</div>
+            </div>
+            <input class="input-field" type="number" id="monthly" value="10000" min="1" oninput="calc()">
+          </div>
+          <div class="input-row">
+            <div>
+              <div class="input-label">Sending days per month</div>
+              <div class="input-sub">26 business days is the standard month</div>
+            </div>
+            <input class="input-field" type="number" id="days" value="26" min="1" max="31" oninput="calc()">
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="results-grid">
+          <div class="result-card" id="card-daily">
+            <div class="r-label">Daily sends</div>
+            <div class="r-value" id="daily">333</div>
+            <div class="r-sub">monthly ÷ days</div>
+          </div>
+          <div class="result-card" id="card-mailboxes">
+            <div class="r-label">Mailboxes</div>
+            <div class="r-value" id="mailboxes">17</div>
+            <div class="r-sub">daily ÷ 20</div>
+          </div>
+          <div class="result-card" id="card-domains">
+            <div class="r-label">Domains</div>
+            <div class="r-value" id="domains">4</div>
+            <div class="r-sub">daily ÷ 100</div>
+          </div>
+          <div class="result-card" id="card-mpd">
+            <div class="r-label">Mailboxes / domain</div>
+            <div class="r-value" id="mpd">4.3</div>
+            <div class="r-sub" id="mpd-label">aim for 3–5</div>
+            <div class="r-badge ok" id="mpd-badge">✓ good</div>
+          </div>
+        </div>
+
+        <div class="warning-box" id="warning">
+          <strong>Heads up:</strong> <span id="warning-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <div class="section">
+    <div class="section-label">Fonzi reference — current setup</div>
+    <div class="ref-table-wrap">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Campaign</th>
+            <th>Monthly sends</th>
+            <th>Daily sends</th>
+            <th>Mailboxes</th>
+            <th>Domains</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Events</td>
+            <td>20,000</td>
+            <td>667</td>
+            <td class="em">34</td>
+            <td class="em">7</td>
+          </tr>
+          <tr>
+            <td>Recruiting</td>
+            <td>9,000</td>
+            <td>300</td>
+            <td class="em">15</td>
+            <td class="em">3</td>
+          </tr>
+          <tr>
+            <td>Total</td>
+            <td>29,000</td>
+            <td>967</td>
+            <td class="em">49</td>
+            <td class="em">10</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px; color: var(--n500); margin-top: 8px;">We have 68 mailboxes and 13 domains total — the buffer acts as warm spares.</p>
+  </div>
+
+  <hr class="section-divider">
+
+  <div class="section">
+    <div class="section-label">Before you launch</div>
+    <ul class="tips-list">
+      <li><span class="tip-dot"></span>Each domain should have 3–5 mailboxes assigned to it — no more.</li>
+      <li><span class="tip-dot"></span>New mailboxes need 2–4 weeks of warm-up before hitting full send volume.</li>
+      <li><span class="tip-dot"></span>Keep campaigns on separate domain pools — never mix use cases on the same domain. A spam flag in one campaign can damage deliverability in another.</li>
+      <li><span class="tip-dot"></span>If your numbers fall below the minimums, fix the infrastructure before sending.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand">Fonzi AI</div>
+    <div class="footer-note">Based on Instantly's recommended send limits</div>
+  </div>
+
+</div>
+
+<script>
+function calc() {
+  const m = parseFloat(document.getElementById('monthly').value) || 0;
+  const d = parseFloat(document.getElementById('days').value) || 30;
+  const daily = Math.round(m / d);
+  const mailboxes = Math.ceil(daily / 20);
+  const domains = Math.ceil(daily / 100);
+  const mpd = domains > 0 ? mailboxes / domains : 0;
+
+  document.getElementById('daily').textContent = daily.toLocaleString();
+  document.getElementById('mailboxes').textContent = mailboxes;
+  document.getElementById('domains').textContent = domains;
+  document.getElementById('mpd').textContent = mpd.toFixed(1);
+
+  const badge = document.getElementById('mpd-badge');
+  const cardMpd = document.getElementById('card-mpd');
+  const warning = document.getElementById('warning');
+  const warningText = document.getElementById('warning-text');
+
+  if (domains === 0) {
+    badge.className = 'r-badge';
+    badge.textContent = '';
+    warning.classList.remove('visible');
+    return;
+  }
+
+  if (mpd < 3) {
+    badge.className = 'r-badge warn';
+    badge.textContent = '⚠ low';
+    cardMpd.classList.add('warn');
+    cardMpd.classList.remove('good');
+    warning.classList.add('visible');
+    warningText.textContent = 'You have fewer than 3 mailboxes per domain. Consider reducing your domain count or adding more mailboxes.';
+  } else if (mpd > 5) {
+    badge.className = 'r-badge warn';
+    badge.textContent = '⚠ high';
+    cardMpd.classList.add('warn');
+    cardMpd.classList.remove('good');
+    warning.classList.add('visible');
+    warningText.textContent = 'You have more than 5 mailboxes per domain. Add more domains to stay within the safe range.';
+  } else {
+    badge.className = 'r-badge ok';
+    badge.textContent = '✓ good';
+    cardMpd.classList.remove('warn');
+    cardMpd.classList.add('good');
+    warning.classList.remove('visible');
+  }
+}
+calc();
+</script>
+</body>
+</html>
